@@ -96,12 +96,41 @@ test('穷举 3×2 原板的三件锁向多重集，含零锯缝和有锯缝两�
 })
 
 test('最大规格 60 行 300 件，组合状态超过安全整数时仍正确', () => {
-  const job = order(Array.from({ length: 60 }, (_, i) => [1 + 300 * i, 19600 - 300 * i]), 5)
-  job.w = job.h = 20000
-  job.trim = 200
-  job.kerf = 20
-  for (const p of job.parts) p.rotate = true
-  const plan = solve(job)
-  assert.deepEqual(audit(job, plan), [])
-  assert.equal(plan.sheets.flatMap(s => s.pieces).length, 300)
+  const stress = process.env.GRAINPLAN_STRESS === '1'
+  const elapsed: number[] = []
+  let seed = 697839
+  function random(n: number) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return 1 + Math.floor(seed / 0x100000000 * n)
+  }
+  for (let i = 0; i < (stress ? 48 : 6); ++i) {
+    const sizes = Array.from({ length: 60 }, (_, line): [number, number] => {
+      const choices: [number, number][] = [
+        [1, 1], [19600, 19600], [random(8000), random(10000)],
+        [random(19600), random(19600)], [random(2000), random(80)],
+        [1 + line * 300, 19600 - line * 300],
+      ]
+      return choices[i % choices.length]
+    })
+    const job = order(sizes, 5)
+    job.w = job.h = 20000
+    job.trim = 200
+    job.kerf = 20
+    for (const p of job.parts) p.rotate = true
+    const start = performance.now()
+    const plan = solve(job)
+    elapsed.push(performance.now() - start)
+    assert.deepEqual(audit(job, plan), [])
+    assert.equal(plan.sheets.flatMap(s => s.pieces).length, 300)
+  }
+  if (stress) {
+    elapsed.sort((a, b) => a - b)
+    console.log({
+      runs: elapsed.length,
+      medianMs: (elapsed[23] + elapsed[24]) / 2,
+      p95Ms: elapsed[45],
+      maxMs: elapsed[47],
+      maxRSSMiB: process.resourceUsage().maxRSS / 1024,
+    })
+  }
 })
