@@ -329,4 +329,3 @@ const path = new URL('../release/Benchmark.html', import.meta.url)
 mkdirSync(new URL('.', path), { recursive:true })
 writeFileSync(path, html)
 console.log('release/Benchmark.html', Object.keys(data.runs).join(' / '), Buffer.byteLength(html), 'bytes')
-
