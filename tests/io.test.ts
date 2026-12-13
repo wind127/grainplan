@@ -88,7 +88,7 @@ test('清单往返保留公式前缀、单引号、逗号、双引号和 Unicode
 
 test('输出坐标按放置方向，刀序含绝对和相对位置，末刀损耗在块边界截断', () => {
   const project = { ...job, title: '=1+1', parts: [{ ...p, name: '@A' }] }
-  assert.equal(planCSV(project, plan).split('\r\n')[1], "'=1+1,1,p1,'@A,1,5,5,500,300,是")
+  assert.equal(planCSV(project, plan).split('\r\n')[1], "'=1+1,1,p1,'@A,1,5,5,500,300,是,A1")
   const cuts = cutsCSV(project, plan).split('\r\n')
   assert.equal(cuts[1], "'=1+1,1,1,竖切,x,505,500,5,5,590,301,3,3")
   assert.equal(cuts[2], "'=1+1,1,2,横切,y,305,300,5,5,500,301,3,1")

@@ -1,0 +1,99 @@
+import { useEffect, useMemo, useState } from 'react'
+import { parseJob } from './io'
+import { samples } from './samples'
+import type { Job, Plan } from './types'
+
+import { launch } from './launch'
+const storage = 'grainplan.draft.v1'
+const recover = () => {
+  try {
+    const value = localStorage.getItem(storage)
+    if (value) return parseJob(JSON.parse(value))
+  } catch {
+    /* Storage can be disabled for local files. */
+  }
+  return samples[0]
+}
+
+export function useJob() {
+  const [history, record] = useState(() => ({ jobs: [recover()], at: 0, field: '', when: 0 }))
+  const { jobs, at } = history
+  const job = jobs[at]
+  const edit = (data: Job, field = '') =>
+    record((old) => {
+      const when = Date.now()
+      const revise = field && field === old.field && when - old.when < 1100
+      const buffer = old.jobs.slice(0, old.at + (revise ? 0 : 1)).slice(-49)
+      return { jobs: [...buffer, data], at: buffer.length, field, when }
+    })
+  const jump = (n: number) =>
+    record((old) => ({ ...old, field: '', at: Math.max(0, Math.min(old.jobs.length - 1, old.at + n)) }))
+  useEffect(() => {
+    const onkey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || document.querySelector('dialog[open]')) return
+      const key = e.key.toLowerCase()
+      if (key === 'z' || key === 'y') {
+        e.preventDefault()
+        jump(key === 'y' || e.shiftKey ? 1 : -1)
+      }
+    }
+    window.addEventListener('keydown', onkey)
+    return () => window.removeEventListener('keydown', onkey)
+  }, [])
+  const checked = useMemo(() => {
+    try {
+      return { job: parseJob(job) }
+    } catch (e) {
+      return { error: (e as Error).message }
+    }
+  }, [job])
+  type Result = { source: Job; plans?: Plan[]; error?: string; saved?: boolean }
+  const [result, finish] = useState<Result>()
+  useEffect(() => {
+    if (!checked.job) return
+    let task: ReturnType<typeof launch> | undefined
+    let cancelled = false
+    const run = setTimeout(() => {
+      try {
+        task = launch()
+        const { worker } = task
+        worker.onmessage = ({ data }) => {
+          if (cancelled) return
+          let saved = false
+          if (!data.error) {
+            try {
+              localStorage.setItem(storage, JSON.stringify(checked.job))
+              saved = true
+            } catch {
+              /* manual export */
+            }
+          }
+          finish({ ...data, source: job, saved })
+          worker?.terminate()
+        }
+        worker.onerror = () =>
+          finish({ source: job, error: '浏览器无法运行排版程序，请用新版 Edge 或 Chrome 打开。' })
+        worker.postMessage({ job: checked.job })
+      } catch {
+        finish({ source: job, error: '无法启动本地计算。请检查浏览器是否允许 Web Worker。' })
+      }
+    }, 90)
+    return () => {
+      cancelled = true
+      clearTimeout(run)
+      task?.stop()
+    }
+  }, [job, checked])
+  const current = result?.source === job ? result : undefined
+  return {
+    job,
+    edit,
+    jump,
+    undo: at > 0,
+    redo: at < jobs.length - 1,
+    valid: checked.job,
+    plans: current?.plans,
+    saved: current?.saved,
+    error: checked.error || current?.error,
+  }
+}

@@ -1,3 +1,4 @@
+import { code } from './metrics'
 import type { Job, Part, Placement, Plan, Rect } from './types'
 
 function fail(message: string): never {
@@ -201,9 +202,9 @@ export function partsCSV(parts: Part[]): string {
 export function planCSV(job: Job, plan: Plan): string {
   const names = new Map(job.parts.map(p => [p.id, p.name]))
   return csv([
-    ['项目', '板号', '编号', '名称', '件号', '左X(mm)', '上Y(mm)', '排版宽(mm)', '排版高(mm)', '已旋转90度'],
+    ['项目', '板号', '编号', '名称', '件号', '左X(mm)', '上Y(mm)', '排版宽(mm)', '排版高(mm)', '已旋转90度', '图纸件号'],
     ...plan.sheets.flatMap((sheet, i) => sheet.pieces.map(p =>
-      [job.title, i + 1, p.id, names.get(p.id) ?? p.id, p.copy, p.x, p.y, p.w, p.h, p.rotated ? '是' : '否']
+      [job.title, i + 1, p.id, names.get(p.id) ?? p.id, p.copy, p.x, p.y, p.w, p.h, p.rotated ? '是' : '否', code(job.parts.findIndex(row => row.id === p.id)) + p.copy]
     ))
   ])
 }
@@ -262,7 +263,7 @@ function dimension(x: number, y: number, length: number, mm: number, vertical = 
 }
 
 // Leave sub-legible parts numbered only in the CSV instead of obscuring their edges.
-function pieceLabel(p: Placement, name: string, box: Rect): string {
+function pieceLabel(p: Placement, name: string, box: Rect, tag: string): string {
   const turned = box.h > box.w
   const width = Math.max(box.w, box.h) - 8
   const height = Math.min(box.w, box.h) - 6
@@ -270,10 +271,10 @@ function pieceLabel(p: Placement, name: string, box: Rect): string {
   const size = Math.min(17, height / 1.28, width / (dims.length * 0.64))
   if (size < 11.5) return ''
   let label = textAt(0, 0.35 * size, size, dims, 'middle', ink, 500)
-  const suffix = ' #' + p.copy + (p.rotated ? ' 转' : '')
+  const suffix = tag + (p.rotated ? ' 转' : '') + ' '
   const capacity = Math.floor(width / size - suffix.length)
   if (capacity >= 2 && height >= 2.7 * size) {
-    label = textAt(0, -0.31 * size, size, shorten(name, capacity) + suffix, 'middle', ink, 600)
+    label = textAt(0, -0.31 * size, size, suffix + shorten(name, capacity), 'middle', ink, 600)
       + textAt(0, 1.02 * size, size * 0.9, dims, 'middle', grey)
   }
   return `<g transform="translate(${n(box.x + box.w / 2)} ${n(box.y + box.h / 2)}) rotate(${turned ? -90 : 0})">${label}</g>`
@@ -302,8 +303,9 @@ export function sheetSVG(job: Job, plan: Plan, index: number): string {
   const pieces = sheet.pieces.map(p => {
     const box = project(p)
     const name = names.get(p.id) ?? p.id
-    const desc = `${name} #${p.copy} · ${p.w} × ${p.h} mm · X ${p.x}, Y ${p.y}${p.rotated ? ' · 已旋转' : ''}`
-    const label = pieceLabel(p, name, box)
+    const tag = code(job.parts.findIndex(row => row.id === p.id)) + p.copy
+    const desc = `${tag} · ${name} #${p.copy} · ${p.w} × ${p.h} mm · X ${p.x}, Y ${p.y}${p.rotated ? ' · 已旋转' : ''}`
+    const label = pieceLabel(p, name, box, tag)
     if (!label) hidden++
     return `<g><title>${escapeXML(desc)}</title>${rect(box, 'white', 1)}${label}</g>`
   })

@@ -14,7 +14,11 @@
     "test": "tsx --test tests/*.test.ts",
     "bench": "tsx bench/run.ts",
     "e2e": "node tests/browser.mjs",
-    "verify": "npm run typecheck && npm test && npm run build && npm run e2e && npm run bench"
+    "dashboard": "node bench/dashboard.mjs",
+    "replay": "tsx bench/replay.ts",
+    "challenge": "tsx bench/challenger.ts",
+    "accessibility": "node tests/accessibility.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm run dashboard && npm run e2e && npm run accessibility && npm run replay && npm run challenge"
   },
   "dependencies": {
     "lucide-react": "1.91.0",
@@ -25,8 +29,10 @@
     "@types/node": "22.20.8",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
     "esbuild": "0.28.2",
     "playwright": "1.66.0",
+    "prettier": "3.10.2",
     "tsx": "4.23.16",
     "typescript": "5.9.3"
   }
