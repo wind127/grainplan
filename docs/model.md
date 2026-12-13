@@ -1,0 +1,3 @@
+单位整数 mm，Job 单一无限原板 w,h 各 1..20000；kerf 0..20，trim 0..200 每侧预先修掉，2*trim<min(w,h)。parts 1..60 行，id 非空唯一，w,h 各1..20000，qty正整数，合计<=300。若有零件即使合法旋转仍放不下则拒绝整单。copy 从 1 到 qty，rotated=true 表示顺时针 90° 对调宽高，要求 rotate，方形不用转。
+左上角原点，x 向右，y 向下。cuts 按执行顺序（不含预修边），起始矩形 {x:trim,y:trim,w:w-2*trim,h:h-2*trim}。Cut 继承的 Rect 是该刀分割前的一整块自由矩形，axis=x 表示竖切，at 是相对原板原点的绝对横坐标（y 同理），保留的左段/上段必须正长度，右段/下段从 at+kerf 开始，若最后余量 <=kerf 允许锯缝伸出边界并丢弃空段。禁止 at 取矩形边界。最终叶子恰好为 pieces + waste，均为正面积。
+src/solver.ts 导出 solve(job: Job): Plan 与 baseline(job: Job): Plan （简单确定性基线，solve 至少不劣，先少用板再少切）。src/audit.ts 导出 audit(job: Job, plan: Plan): string[]，空数组即通过。均用 type imports。使用 strict TypeScript ES2022 moduleResolution Bundler，Node 22，通过 tsx 运行，测试以 node:test + node:assert/strict 写到 tests/*.test.ts。所有代码在本项目内，禁止联网运行时依赖。

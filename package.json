@@ -1,0 +1,33 @@
+{
+  "name": "grainplan",
+  "version": "1.0.0",
+  "description": "寸木 · 离线板材排版与逐刀复核工作台",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "dev": "node build.mjs --serve",
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "bench": "tsx bench/run.ts",
+    "e2e": "node tests/browser.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm run e2e && npm run bench"
+  },
+  "dependencies": {
+    "lucide-react": "1.91.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}
