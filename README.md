@@ -12,13 +12,15 @@
 
 ## 一键部署
 
-解压后用新版 Edge 或 Chrome 打开 `release/Grainplan.html`，看到「白蜡木餐边柜」和「已逐刀校验」即可。也可以[只取工作台](release/Grainplan.html)，在文件页点 **Download raw file**。无需安装或登录。
-
 **一键部署 Prompt** · 复制给本机 AI 助手
 
 ```text
-在本机下载 https://github.com/wind127/grainplan 的 release/Grainplan.html，离线打开并确认显示「已逐刀校验」。
+按 https://github.com/wind127/grainplan 的 README「一键部署」安装完整离线版，保留原项目，给我工作台入口和保存、重开方法。
 ```
+
+1. [下载 ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip)，把整个 `release/` 文件夹放到个人主目录的 `Apps/grainplan/` 下，保留工作台、评测页、使用说明和许可文件。已有版本沿用原路径，先备份再更新。
+2. 用 Edge 或 Chrome 打开 `release/Grainplan.html`，点「导入」粘贴自己的清单。点「导出方案 → 项目文件」保存 JSON，下次打开同一工作台，点「打开」载入。浏览器只尝试保留最后一份有效草稿。
+3. **保留排法**　重开 JSON 会重新计算。要留住某次方案，同时保存图纸、零件坐标和切割顺序。部署时用独立浏览器配置验证临时清单能导出和重开，交付工作台与 `release/Benchmark.html` 的完整路径。
 
 ## 复现一张板的排法
 
