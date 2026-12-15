@@ -1,22 +1,32 @@
 # 寸木 Grainplan · 离线板材排版
 
-**这份清单真得再开一张板吗？排得下，能按顺序切出来吗？**
+**同一份 16 件的开料单，从 2 张板、20 刀，排到 1 张板、15 刀。**
 
-从表格粘贴矩形零件清单，填好原板尺寸、锯缝和修边量。寸木会比较排法，在板上标明件号，逐刀回放切割顺序，再列出还能用的余料。全程在本机浏览器计算。
+木工师傅接到一单柜子，或是你想自己打个书架，都得先算一笔材料账。把表格里的尺寸和数量贴进来，填好锯缝与修边量。先看要买几张板，再看每一刀能否切通、边角料还剩多大。图纸和清单都留在本机。
 
-**[下载 ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip)** · [单独取工作台](release/Grainplan.html) · [交互评测页](release/Benchmark.html) · [使用说明](release/使用说明.txt)
+**[下载工作台与示例 ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip)** · [一键部署](#一键部署) · [使用说明](release/使用说明.txt) · [查看独立对照](docs/challenger.md)
 
-解压后用新版 Edge 或 Chrome 打开 `release/Grainplan.html`，无需安装或登录。只取单个 HTML 时，在文件页点 **Download raw file**。
-
-## 同样的 16 件，能不能只用一张板？
+下面是特意构造的「交错四层」示例。点开动图，看两张板如何重排为一张。
 
 ![交错四层示例实录，从两张板的默认方案切换到单板补搜，再拆开查看并逐刀回放](docs/single-sheet.webp)
+
+## 一键部署
+
+解压后用新版 Edge 或 Chrome 打开 `release/Grainplan.html`，看到「白蜡木餐边柜」和「已逐刀校验」即可。也可以[只取工作台](release/Grainplan.html)，在文件页点 **Download raw file**。无需安装或登录。
+
+**一键部署 Prompt** · 复制给本机 AI 助手
+
+```text
+在本机下载 https://github.com/wind127/grainplan 的 release/Grainplan.html，离线打开并确认显示「已逐刀校验」。
+```
+
+## 复现一张板的排法
 
 1. 从「新建与示例」打开「交错四层」。16 件都锁定方向，默认排法需要 **2 张板、20 刀**。
 2. 点「方案对比」再选「尝试单板补搜」。这份清单能排成 **1 张板、15 刀**，没有矩形余料。也可以切换到独立构造的手工排版，逐刀比较。
 3. 打开「逐刀回放」，橙色虚线标出下一刀。每刀都要贯穿当前这块材料，几何校验通过后才能导出坐标表、切割顺序、矢量图或打印整单。
 
-这是特意构造的示例。想看常规订单能省多少，可查[独立对照](docs/challenger.md)。想放大看静态图，可打开白蜡木餐边柜的[排版图](docs/workbench.png)、[拆件视图](docs/exploded.png)和[逐刀回放](docs/replay.png)。
+换回默认的白蜡木餐边柜，可对照查看[排版图](docs/workbench.png)、[拆件视图](docs/exploded.png)和[逐刀回放](docs/replay.png)。
 
 ## 换成自己的清单
 
@@ -45,7 +55,7 @@
 
 ![离线评测报告，含分组、耗时和逐单筛选](docs/benchmark.png)
 
-打开评测页，选择「独立确认」，筛选「省板但多刀」。下载一单 JSON，再用工作台打开，就能从汇总数字回到具体排法。也可以搜索 `Blind-044` 或 `Dev-138`，分别观察板数和刀数的取舍。
+用浏览器打开 [release/Benchmark.html](release/Benchmark.html)，选择「独立确认」，筛选「省板但多刀」。下载一单 JSON，再用工作台打开，就能从汇总数字回到具体排法。也可以搜索 `Blind-044` 或 `Dev-138`，分别观察板数和刀数的取舍。
 
 ## 适用边界
 
