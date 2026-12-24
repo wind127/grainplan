@@ -2,7 +2,9 @@
 
 **同一份 16 件的开料单，从 2 张板、20 刀，排到 1 张板、15 刀。**
 
-[English](README.md) · **[下载工作台与示例 ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip)** · [一键部署](#一键部署) · [使用说明](release/使用说明.txt) · [查看独立对照](docs/challenger.md)
+[English](README.md) · **简体中文** · **[下载工作台与示例 ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip)** · [一键部署](#一键部署) · [使用说明](release/使用说明.txt) · [查看独立对照](docs/challenger.md)
+
+![mode](https://img.shields.io/badge/mode-offline--first-007f72?style=flat-square) ![format](https://img.shields.io/badge/format-Single--file%20HTML-3265bc?style=flat-square) ![geometry](https://img.shields.io/badge/geometry-2D%20Sheet%20Layout-536579?style=flat-square)
 
 木工师傅接到一单柜子，或是你想自己打个书架，都得先算一笔材料账。把表格里的尺寸和数量贴进来，填好锯缝与修边量。先看要买几张板，再看每一刀能否切通、边角料还剩多大。图纸和清单都留在本机。
 
