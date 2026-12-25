@@ -38,28 +38,30 @@ function Ruler({
   return (
     <g
       transform={'translate(' + x + ' ' + y + ') rotate(' + (vertical ? -90 : 0) + ')'}
-      fill="#435751"
-      fontSize={13}
-      fontWeight="500"
+      fill="#30453f"
+      fontSize={12.5}
+      fontWeight="600"
+      letterSpacing="0.02em"
     >
       <path
         d={
-          'M0 -6v14M' +
+          'M0 -6v13M' +
           span +
-          ' -6v14M0 0H' +
+          ' -6v13M0 0H' +
           (mid - gap) +
           'M' +
           (mid + gap) +
           ' 0H' +
           span +
-          ' M-3 4l6 -8M' +
-          (span - 3) +
-          ' 4l6 -8'
+          ' M-3.5 3.5l7 -7M' +
+          (span - 3.5) +
+          ' 3.5l7 -7'
         }
-        stroke="#778782"
+        stroke="#7b8e87"
+        strokeWidth="1"
         fill="none"
       />
-      <text x={mid} y={4.5} textAnchor="middle">
+      <text x={mid} y={4.2} textAnchor="middle">
         {value}
       </text>
     </g>
@@ -91,17 +93,17 @@ function Label({ r, p, name, idx, split }: { r: Rect; p: Rect; name: string; idx
       }
       textAnchor="middle"
       pointerEvents="none"
-      fill={piece ? '#263834' : '#596963'}
+      fill={piece ? '#1b302b' : '#4e625b'}
     >
       <clipPath id={id}>
         <rect x={-w / 2} y={-h / 2} width={w} height={h} />
       </clipPath>
       <g clipPath={'url(#' + id + ')'}>
-        <text y={caption ? -4 : font * 0.34} fontWeight={piece ? 650 : 500} fontSize={font}>
+        <text y={caption ? -4.5 : font * 0.34} fontWeight={piece ? 650 : 500} fontSize={font}>
           {title}
         </text>
         {caption && (
-          <text y={small * 1.26} fontWeight={500} fontSize={small} opacity=".86">
+          <text y={small * 1.24} fontWeight={500} fontSize={small} opacity=".84">
             {dims}
           </text>
         )}
@@ -224,7 +226,7 @@ export function Board({ job, sheet, view, stage, zoom, angle, pick, selected, ho
           </g>
         )}
         <g transform={matrix} className={split ? 'raised' : 'surface'}>
-          {!split && <rect width={W} height={H} fill="#fdfdfa" stroke="#576b63" strokeWidth={1.3} />}
+          {!split && <rect width={W} height={H} fill="#fcfcfa" stroke="#485e56" strokeWidth={1.25} />}
           {shown.map((p) => {
             const piece = isPart(p)
             const remnant = !piece && sheet.waste.some((m) => equal(p, m))
@@ -300,23 +302,62 @@ export function Board({ job, sheet, view, stage, zoom, angle, pick, selected, ho
                   </>
                 )}
                 {(piece || remnant) && <Label name={name} idx={idx} {...{ r, p, split }} />}
-                {!piece && !remnant && r.h > 36 && r.w > 106 && (
-                  <text
-                    x={r.x + r.w / 2}
-                    y={r.y + r.h / 2 + 5}
-                    fill="#39463f"
-                    fontSize="15"
-                    textAnchor="middle"
-                  >
-                    {dim(p)}
-                  </text>
-                )}
+                {!piece &&
+                  !remnant &&
+                  r.h > 36 &&
+                  r.w > 106 &&
+                  (() => {
+                    const activeCut = equal(p, cut)
+                    let lx = r.x + r.w / 2
+                    let ly = r.y + r.h / 2
+                    if (activeCut) {
+                      if (!vertical && Math.abs(pos - ly) < 22) {
+                        const top = pos - r.y
+                        const bottom = r.y + r.h - pos
+                        ly = top >= bottom ? r.y + top / 2 : pos + bottom / 2
+                      } else if (vertical && Math.abs(pos - lx) < 56) {
+                        const left = pos - r.x
+                        const right = r.x + r.w - pos
+                        if (Math.max(left, right) >= 92) {
+                          lx = left >= right ? r.x + left / 2 : pos + right / 2
+                        }
+                      }
+                    }
+                    const text = dim(p)
+                    const pillW = text.length * 8.4 + 18
+                    return (
+                      <g pointerEvents="none">
+                        {activeCut && (
+                          <rect
+                            x={lx - pillW / 2}
+                            y={ly - 12}
+                            width={pillW}
+                            height={24}
+                            rx={5}
+                            fill="#fffdf8eb"
+                            stroke="#c98e5480"
+                            strokeWidth={1}
+                          />
+                        )}
+                        <text
+                          x={lx}
+                          y={ly + 4.8}
+                          fill={activeCut ? '#4b311e' : '#354842'}
+                          fontSize="13.5"
+                          fontWeight="600"
+                          textAnchor="middle"
+                        >
+                          {text}
+                        </text>
+                      </g>
+                    )
+                  })()}
                 <rect
                   className="edge"
                   {...box(r)}
                   fill="transparent"
-                  stroke={match ? '#005440' : '#43534bb0'}
-                  strokeWidth={match ? 3 : 1}
+                  stroke={match ? '#0f5643' : '#2d413994'}
+                  strokeWidth={match ? 2.8 : 1}
                   vectorEffect="non-scaling-stroke"
                 />
               </g>
@@ -324,20 +365,20 @@ export function Board({ job, sheet, view, stage, zoom, angle, pick, selected, ho
           })}
           {target && (
             <g pointerEvents="none">
-              <rect {...box(target)} fill="none" stroke="#d35420" strokeWidth={2} />
-              <path d={line} stroke="white" strokeWidth={6} />
+              <rect {...box(target)} fill="none" stroke="#c84317" strokeWidth={2} />
+              <path d={line} stroke="white" strokeWidth={5.5} />
               <path
                 data-testid="cut-line"
                 d={line}
-                stroke="#cf471b"
-                strokeWidth={3.5}
-                strokeDasharray="10 4"
+                stroke="#c84317"
+                strokeWidth={3.2}
+                strokeDasharray="9 4.5"
               />
               <circle
                 cx={vertical ? pos : target.x}
                 cy={vertical ? target.y : pos}
-                r={5}
-                fill="#ce451a"
+                r={4.8}
+                fill="#c84317"
                 stroke="white"
                 strokeWidth={2}
               />
@@ -352,7 +393,7 @@ export function Board({ job, sheet, view, stage, zoom, angle, pick, selected, ho
 export function Thumbnail({ job, sheet }: { job: Job; sheet: Sheet }) {
   return (
     <svg viewBox={'0 0 ' + job.w + ' ' + job.h} width="50" height="30" aria-hidden="true">
-      <rect width={job.w} height={job.h} fill="#e3e8e4" stroke="#7b8580" vectorEffect="non-scaling-stroke" />
+      <rect width={job.w} height={job.h} fill="#e6ece8" stroke="#6c7f77" vectorEffect="non-scaling-stroke" />
       {sheet.pieces.map((p) => (
         <rect
           key={p.x + ',' + p.y}
@@ -361,7 +402,7 @@ export function Thumbnail({ job, sheet }: { job: Job; sheet: Sheet }) {
           width={p.w}
           height={p.h}
           fill={color(job.parts.findIndex((m) => m.id === p.id))}
-          stroke="#4a5a5380"
+          stroke="#2f443c70"
           strokeWidth=".65"
           vectorEffect="non-scaling-stroke"
         />
