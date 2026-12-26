@@ -4,7 +4,7 @@
 
 **English** · [简体中文](README.zh-CN.md) · **[Open online](https://wind127.github.io/grainplan/)** · [Benchmark](https://wind127.github.io/grainplan/Benchmark.html) · [Download ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip) · [Install offline](#install-offline) · [User guide](release/使用说明.txt) · [Independent comparison](docs/challenger.md)
 
-![mode](https://img.shields.io/badge/mode-offline--first-007f72?style=flat-square) [![live](https://img.shields.io/badge/live-GitHub%20Pages-2b7a4b?style=flat-square)](https://wind127.github.io/grainplan/) ![format](https://img.shields.io/badge/format-Single--file%20HTML-3265bc?style=flat-square) ![geometry](https://img.shields.io/badge/geometry-2D%20Sheet%20Layout-536579?style=flat-square)
+![mode](https://img.shields.io/badge/mode-offline--first-007f72?style=flat-square) [![live](https://img.shields.io/badge/live-GitHub%20Pages-2b7a4b?style=flat-square)](https://wind127.github.io/grainplan/) ![format](https://img.shields.io/badge/format-Single--file%20HTML-3265bc?style=flat-square) ![geometry](https://img.shields.io/badge/geometry-2D%20Sheet%20Layout-536579?style=flat-square) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE)
 
 Whether you're building cabinets for a client or a bookshelf for yourself, start with how much material to buy. Paste dimensions and quantities from a spreadsheet, then enter the saw kerf and edge trim. Check the sheet count, replay each cut across the current piece and see which offcuts you can reuse. Drawings and cut lists stay on your device.
 
