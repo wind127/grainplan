@@ -1,28 +1,22 @@
-# Grainplan · Offline sheet layout planner
+# Grainplan · Offline cut list optimizer
 
-**One 16-part cut list. The first layout needs 2 sheets and 20 cuts. A second search fits it on 1 sheet in 15 cuts.**
+**English** · [简体中文](README.zh-CN.md) · **[Plan a cut](https://wind127.github.io/grainplan/)** · [Run the example](#reproduce-the-single-sheet-layout) · [Benchmark](https://wind127.github.io/grainplan/Benchmark.html) · [Quick start](#quick-start) · [User guide](release/使用说明.txt)
 
-**English** · [简体中文](README.zh-CN.md) · **[Open online](https://wind127.github.io/grainplan/)** · [Benchmark](https://wind127.github.io/grainplan/Benchmark.html) · [Download ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip) · [Install offline](#install-offline) · [User guide](release/使用说明.txt) · [Independent comparison](docs/challenger.md)
+**Can one sheet cover all 16 parts?** Before buying plywood for a cabinet, paste in your cut list, set the saw kerf and check each cut in order. In the constructed *Four staggered layers* example, a second search takes the plan from **2 sheets and 20 cuts to 1 sheet and 15 cuts**.
 
-![mode](https://img.shields.io/badge/mode-offline--first-007f72?style=flat-square) [![live](https://img.shields.io/badge/live-GitHub%20Pages-2b7a4b?style=flat-square)](https://wind127.github.io/grainplan/) ![format](https://img.shields.io/badge/format-Single--file%20HTML-3265bc?style=flat-square) ![geometry](https://img.shields.io/badge/geometry-2D%20Sheet%20Layout-536579?style=flat-square) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE)
+[![The workbench switches from the default two-sheet layout to a single-sheet search, then shows an exploded view and replays each cut.](docs/single-sheet.webp)](https://wind127.github.io/grainplan/)
 
-Whether you're building cabinets for a client or a bookshelf for yourself, start with how much material to buy. Paste dimensions and quantities from a spreadsheet, then enter the saw kerf and edge trim. Check the sheet count, replay each cut across the current piece and see which offcuts you can reuse. Drawings and cut lists stay on your device.
+## Quick start
 
-Watch the specially constructed “Four staggered layers” example go from two sheets to one.
-
-![The workbench switches from the default two-sheet layout to a single-sheet search, then shows an exploded view and replays each cut.](docs/single-sheet.webp)
-
-## Install offline
-
-**Give this prompt to a local AI assistant.**
+**One-line setup prompt** for a local AI assistant
 
 ```text
-Follow “Install offline” in the README at https://github.com/wind127/grainplan. Install the complete offline edition, keep my existing projects and show me where to launch the workbench and how to save and reopen a project.
+Install https://github.com/wind127/grainplan offline without replacing existing projects, verify the workbench and benchmark, and return both paths.
 ```
 
-1. [Download the ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip). Place the entire `release/` folder under `Apps/grainplan/` in your home directory. Keep the workbench, benchmark page, instructions and licenses together. Back up an existing installation before updating it in place.
-2. Open `release/Grainplan.html` in Edge or Chrome. Choose **导入** (Import) to paste a list. Choose **导出方案 → 项目文件** (Export layout → Project file) to save JSON. Use **打开** (Open) in the same workbench next time. The browser tries to keep only the last valid draft.
-3. **Preserve a specific layout.** Opening a JSON file recalculates the layout. Save the drawing, part coordinates and cutting order too. During setup, use a separate browser profile to export and reopen a temporary list. Return the full paths to the workbench and `release/Benchmark.html`.
+[Open the workbench](https://wind127.github.io/grainplan/). Look for **白蜡木餐边柜** (ash sideboard) and the cut diagram. Choose **逐刀回放** to replay the cuts. The interface is in Chinese. Drawings and lists stay on your device.
+
+**Offline** · [Download the ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip), extract it and open `release/Grainplan.html` in Chrome or Edge. Keep the entire `release/` folder, including `Benchmark.html`, instructions and licenses. Back up before updating. [Independent comparison](docs/challenger.md)
 
 ## Reproduce the single-sheet layout
 

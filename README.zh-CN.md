@@ -1,28 +1,22 @@
 # 寸木 Grainplan · 离线板材排版
 
-**同一份 16 件的开料单，从 2 张板、20 刀，排到 1 张板、15 刀。**
+[English](README.md) · **简体中文** · **[在线排板](https://wind127.github.io/grainplan/)** · [跟做示例](#复现一张板的排法) · [在线评测](https://wind127.github.io/grainplan/Benchmark.html) · [快速开始](#快速开始) · [使用说明](release/使用说明.txt)
 
-[English](README.md) · **简体中文** · **[在线打开](https://wind127.github.io/grainplan/)** · [在线基准测试](https://wind127.github.io/grainplan/Benchmark.html) · [下载工作台与示例 ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip) · [一键部署](#一键部署) · [使用说明](release/使用说明.txt) · [查看独立对照](docs/challenger.md)
+**这 16 件，一张板够不够？** 给客户打柜子，买板前先贴入开料单，填好锯缝与修边量，看看每一刀怎么切。下面是专门构造的「交错四层」示例，补搜一次，从 **2 张板、20 刀排到 1 张板、15 刀**。
 
-![mode](https://img.shields.io/badge/mode-offline--first-007f72?style=flat-square) [![live](https://img.shields.io/badge/live-GitHub%20Pages-2b7a4b?style=flat-square)](https://wind127.github.io/grainplan/) ![format](https://img.shields.io/badge/format-Single--file%20HTML-3265bc?style=flat-square) ![geometry](https://img.shields.io/badge/geometry-2D%20Sheet%20Layout-536579?style=flat-square) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE)
+[![交错四层示例实录，从两张板的默认方案切换到单板补搜，再拆开查看并逐刀回放](docs/single-sheet.webp)](https://wind127.github.io/grainplan/)
 
-木工师傅接到一单柜子，或是你想自己打个书架，都得先算一笔材料账。把表格里的尺寸和数量贴进来，填好锯缝与修边量。先看要买几张板，再看每一刀能否切通、边角料还剩多大。图纸和清单都留在本机。
+## 快速开始
 
-下面是特意构造的「交错四层」示例。点开动图，看两张板如何重排为一张。
-
-![交错四层示例实录，从两张板的默认方案切换到单板补搜，再拆开查看并逐刀回放](docs/single-sheet.webp)
-
-## 一键部署
-
-**一键部署 Prompt** · 复制给本机 AI 助手
+**一键部署 Prompt**　复制给本机 AI 助手。
 
 ```text
-按 https://github.com/wind127/grainplan 的 README.zh-CN.md「一键部署」安装完整离线版，保留原项目，给我工作台入口和保存、重开方法。
+离线安装 https://github.com/wind127/grainplan，保留已有项目，验证工作台和评测页后给我两个入口。
 ```
 
-1. [下载 ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip)，把整个 `release/` 文件夹放到个人主目录的 `Apps/grainplan/` 下，保留工作台、评测页、使用说明和许可文件。已有版本沿用原路径，先备份再更新。
-2. 用 Edge 或 Chrome 打开 `release/Grainplan.html`，点「导入」粘贴自己的清单。点「导出方案 → 项目文件」保存 JSON，下次打开同一工作台，点「打开」载入。浏览器只尝试保留最后一份有效草稿。
-3. **保留排法**　重开 JSON 会重新计算。要留住某次方案，同时保存图纸、零件坐标和切割顺序。部署时用独立浏览器配置验证临时清单能导出和重开，交付工作台与 `release/Benchmark.html` 的完整路径。
+[打开工作台](https://wind127.github.io/grainplan/)，看到「白蜡木餐边柜」和排版图后，点「逐刀回放」试走一遍。图纸和清单都留在本机。
+
+**离线用**　[下载 ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip)，解压后用 Edge 或 Chrome 打开 `release/Grainplan.html`。保留整个 `release/` 文件夹，包括 `Benchmark.html`、说明与许可。更新前先备份。[查看独立对照](docs/challenger.md)
 
 ## 复现一张板的排法
 
