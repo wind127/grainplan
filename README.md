@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md) · **[Plan a cut](https://wind127.github.io/grainplan/)** · [Run the example](#reproduce-the-single-sheet-layout) · [Benchmark (Chinese)](https://wind127.github.io/grainplan/Benchmark.html) · [Quick start](#quick-start) · [User guide](release/Guide.en.txt)
 
-**Can one sheet cover all 16 parts?** Before buying plywood for a cabinet, paste in your cut list, set the saw kerf and check each cut in order. In the constructed *Four staggered layers* example, a second search takes the plan from **2 sheets and 20 cuts to 1 sheet and 15 cuts**.
+**Can one sheet cover all 16 parts?** Before buying plywood for a cabinet, paste in your woodworking cut list, set the saw kerf and edge trim, then replay each cut. In the constructed *Four staggered layers* example, a second search takes the plan from **2 sheets and 20 cuts to 1 sheet and 15 cuts**.
 
 [![The workbench switches from the default two-sheet layout to a single-sheet search, then shows an exploded view and replays each cut.](docs/single-sheet.webp)](https://wind127.github.io/grainplan/)
 
