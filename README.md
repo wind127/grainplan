@@ -1,6 +1,6 @@
 # Grainplan · Offline cut list optimizer
 
-**English** · [简体中文](README.zh-CN.md) · **[Plan a cut](https://wind127.github.io/grainplan/)** · [Run the example](#reproduce-the-single-sheet-layout) · [Benchmark](https://wind127.github.io/grainplan/Benchmark.html) · [Quick start](#quick-start) · [User guide](release/使用说明.txt)
+**English** · [简体中文](README.zh-CN.md) · **[Plan a cut](https://wind127.github.io/grainplan/)** · [Run the example](#reproduce-the-single-sheet-layout) · [Benchmark (Chinese)](https://wind127.github.io/grainplan/Benchmark.html) · [Quick start](#quick-start) · [User guide](release/Guide.en.txt)
 
 **Can one sheet cover all 16 parts?** Before buying plywood for a cabinet, paste in your cut list, set the saw kerf and check each cut in order. In the constructed *Four staggered layers* example, a second search takes the plan from **2 sheets and 20 cuts to 1 sheet and 15 cuts**.
 
@@ -14,25 +14,27 @@
 Install https://github.com/wind127/grainplan offline without replacing existing projects, verify the workbench and benchmark, and return both paths.
 ```
 
-[Open the workbench](https://wind127.github.io/grainplan/). Look for **白蜡木餐边柜** (ash sideboard) and the cut diagram. Choose **逐刀回放** to replay the cuts. The interface is in Chinese. Drawings and lists stay on your device.
+[Open the workbench](https://wind127.github.io/grainplan/). Choose **EN** in the header, then **Replay** (逐刀回放) to step through the default ash sideboard layout. The workbench starts in Simplified Chinese and remembers your choice when local storage is available. Drawings and lists stay on your device.
+
+The workbench, validation messages, CSV headers, SVG drawings and print labels follow your choice. Your own project and part names stay as entered. The separate benchmark dashboard and the recorded demo are in Chinese.
 
 **Offline** · [Download the ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip), extract it and open `release/Grainplan.html` in Chrome or Edge. Keep the entire `release/` folder, including `Benchmark.html`, instructions and licenses. Back up before updating. [Independent comparison](docs/challenger.md)
 
 ## Reproduce the single-sheet layout
 
-1. Under **新建与示例** (New and examples), open **交错四层** (Four staggered layers). All 16 parts have a fixed orientation. The default layout takes **2 sheets and 20 cuts**.
-2. Open **方案对比** (Compare layouts) and choose **尝试单板补搜** (Try a single-sheet search). This case fits on **1 sheet in 15 cuts** with no rectangular offcuts. Switch to the independently designed manual layout to compare the cuts.
-3. Open **逐刀回放** (Cut replay). The dashed orange line indicates the next cut. Each cut must run all the way across the current piece. The layout must pass its geometry checks before you can export coordinates, a cutting sequence or a vector drawing, or print the complete job.
+1. Under **New & examples** (新建与示例), open **Four staggered layers** (交错四层). All 16 parts have a fixed orientation. The default layout takes **2 sheets and 20 cuts**.
+2. Open **Compare** (方案对比) and choose **Try a single-sheet search** (尝试单板补搜). This case fits on **1 sheet in 15 cuts** with no rectangular offcuts. Switch to the independently designed manual layout to compare the cuts.
+3. Open **Replay** (逐刀回放). The dashed orange line indicates the next cut. Each cut must run all the way across the current piece. The layout must pass its geometry checks before you can export coordinates, a cutting sequence or a vector drawing, or print the complete job.
 
 Switch back to the default ash sideboard to compare the [layout](docs/workbench.png), [exploded view](docs/exploded.png) and [cut replay](docs/replay.png).
 
 ## Plan your own job
 
-- **Start with a spreadsheet.** Choose Import and paste a range with headers or select a UTF-8 CSV. Supply a name, width, height, quantity and whether the part may rotate. Use whole millimeters, up to 60 rows and 300 parts. See [file formats and examples](docs/files.md).
-- **Compare stock sizes.** Open **原板试算** to compare sheet counts, area and utilization by size. Each layout uses one stock size and assumes an unlimited supply.
-- **Find parts and offcuts.** Click the color marker beside a row to cycle through copies. Open **余料明细** to filter offcuts by shortest edge and locate them. Part numbers match the coordinate table.
+- **Start with a spreadsheet.** Choose **Import** (导入) and paste a range with headers or load the [English sample CSV](release/example.en.csv). Expect two side panels and four shelves. Use whole millimeters, up to 60 rows and 300 parts. **Turn** (可转) allows a 90° rotation. See [file formats and examples (Chinese)](docs/files.md).
+- **Compare stock sizes.** Open **Compare sizes** (原板试算) to compare sheet counts, area and utilization by size. Each layout uses one stock size and assumes an unlimited supply.
+- **Find parts and offcuts.** Click the color marker beside a row to cycle through copies. Open **Offcuts** (余料明细) to filter offcuts by shortest edge and locate them. Part numbers match the coordinate table.
 - **Save your work.** The browser tries to retain the last validated draft. Project JSON stores stock settings and parts. Reopening it recalculates the layout. Save the drawing and result CSV separately to keep a particular solution. Moving files, clearing browser data or creating a project may make the previous draft unavailable.
-- **On a narrow screen**, open **清单** to expand the editor. The [mobile preview](docs/mobile.png) uses browser emulation.
+- **On a narrow screen**, open **Parts** (清单) to expand the editor. The [mobile preview](docs/mobile.png) uses browser emulation.
 
 ## How good are the layouts?
 
@@ -94,6 +96,6 @@ npm run verify
 | `npm run bench case confirm Blind-044` | Print the input, both layouts and validation results for this case. |
 | `npm run challenge` | Verify the extra comparison and update its documentation. |
 | `npm run e2e` | Open both HTML files offline and test interactions, printing, file round trips and report calculations. |
-| `npm run accessibility` | Check five interface states automatically. Manual assistive technology testing is still needed. |
+| `npm run accessibility` | Check four workbench states in each language and the benchmark page. Manual assistive technology testing is still needed. |
 
 [Delivery plan](docs/plan.md) · [Verification record](docs/verification.md) · [Third-party licenses](release/THIRD-PARTY.txt)

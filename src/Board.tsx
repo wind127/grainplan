@@ -1,3 +1,4 @@
+import { tr } from './language'
 import { useRef, useState, useLayoutEffect } from 'react'
 import type { Job, Sheet, Placement, Rect } from './types'
 import { afterCuts, code, color, dim } from './metrics'
@@ -74,7 +75,7 @@ function Label({ r, p, name, idx, split }: { r: Rect; p: Rect; name: string; idx
     h = (turn ? r.w : r.h) - 5
   if (w < 24 || h < 14) return null
   const piece = isPart(p)
-  const tag = piece ? code(idx) + p.copy : '余料'
+  const tag = piece ? code(idx) + p.copy : tr('余料', 'Offcut')
   const dims = dim(p)
   const full = piece && h >= 40 && w > 80
   const font = Math.min(17, Math.max(11, Math.min(w / 7, h / 4)))
@@ -100,7 +101,7 @@ function Label({ r, p, name, idx, split }: { r: Rect; p: Rect; name: string; idx
       </clipPath>
       <g clipPath={'url(#' + id + ')'}>
         <text y={caption ? -4.5 : font * 0.34} fontWeight={piece ? 650 : 500} fontSize={font}>
-          {title}
+          {title}{' '}
         </text>
         {caption && (
           <text y={small * 1.24} fontWeight={500} fontSize={small} opacity=".84">
@@ -181,7 +182,7 @@ export function Board({ job, sheet, view, stage, zoom, angle, pick, selected, ho
         width="100%"
         height="100%"
         data-testid="drawing"
-        aria-label="当前原板排版图"
+        aria-label={tr('当前原板排版图', 'Current sheet layout')}
         style={{ touchAction: dragMode ? 'none' : 'pan-y', cursor: dragMode ? 'grab' : 'default' }}
         onPointerDown={(e) => {
           drag.current = [e.clientX, e.clientY, ...pan, 0]
@@ -231,18 +232,22 @@ export function Board({ job, sheet, view, stage, zoom, angle, pick, selected, ho
             const piece = isPart(p)
             const remnant = !piece && sheet.waste.some((m) => equal(p, m))
             const idx = piece ? job.parts.findIndex((m) => m.id === p.id) : -1
-            const name = piece ? job.parts[idx].name : remnant ? '余料' : '待切块'
+            const name = piece
+              ? job.parts[idx].name
+              : remnant
+                ? tr('余料', 'Offcut')
+                : tr('待切块', 'Uncut piece')
             const r = map(p)
             const base = piece ? color(idx) : remnant ? 'url(#waste)' : equal(p, cut) ? '#f2d5a4' : '#d3ded7'
             const match = hover ? piece && p.id === hover : !!equal(p, selected)
             const select = () => pick(equal(p, selected) ? undefined : p)
             const title =
-              (piece ? code(idx) + p.copy + ' · ' : '') +
+              (piece ? code(idx) + p.copy + '  ' : '') +
               name +
               '  ' +
               dim(p) +
               ' mm' +
-              (piece && p.rotated ? '  已转 90°' : '')
+              (piece && p.rotated ? tr('  已转 90°', ' · Rotated 90°') : '')
             const yz = (z * a) / (a * d - b * c),
               xz = (-z * c) / (a * d - b * c)
             const edge =
@@ -284,7 +289,7 @@ export function Board({ job, sheet, view, stage, zoom, angle, pick, selected, ho
                 opacity={(hover || active) && !match ? 0.53 : 1}
                 transform={split && match ? 'translate(' + -xz * 2 + ' ' + -yz * 2 + ')' : undefined}
               >
-                <title>{title}</title>
+                <title aria-hidden="true">{title}</title>
                 {split && (
                   <>
                     <path d={edge} fill="#987149" stroke="#72553b" strokeWidth=".85" />

@@ -1,3 +1,4 @@
+import { tr, getLanguage } from './language'
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type { Job, Plan } from './types'
@@ -46,7 +47,7 @@ export function Stock({ job, load }: { job: Job; load: (j: Job) => void }) {
         else set((old) => new Map(old).set(data.index, data.plans[0]))
       }
       options.forEach(({ valid }, index) => {
-        if (valid) task.worker.postMessage({ job: valid, index })
+        if (valid) task.worker.postMessage({ job: valid, index, language: getLanguage() })
       })
     } catch {
       failed(true)
@@ -58,7 +59,12 @@ export function Stock({ job, load }: { job: Job; load: (j: Job) => void }) {
   const ready = options.every((v, i) => v.error || plans.has(i))
   return (
     <>
-      <p>分别用每种原板排一次，锯缝、修边与零件保持不变。点选尺寸即可应用。</p>
+      <p>
+        {tr(
+          '分别用每种原板排一次，锯缝、修边与零件保持不变。点选尺寸即可应用。',
+          'Compare sheets with the same kerf, trim and parts. Choose a size to apply it.',
+        )}
+      </p>
       {options.map(({ next, error }, i) => {
         const s = summaryRows[i]
         const match = job.w === next.w && job.h === next.h
@@ -73,32 +79,37 @@ export function Stock({ job, load }: { job: Job; load: (j: Job) => void }) {
             <div>
               <strong>
                 {next.w} × {next.h}
-                {match ? ' · 当前' : ''}
+                {match ? tr(' · 当前', ' · Current') : ''}
               </strong>
               <small>
                 {s
                   ? (s.gross / 1e6).toFixed(2) +
-                    ' m² 原板' +
-                    (ready && best === s.gross ? ' · 总面积最小' : '')
+                    tr(' m² 原板', ' m² stock') +
+                    (ready && best === s.gross ? tr(' · 总面积最小', ' · Least area') : '')
                   : error
-                    ? '尺寸不可用'
+                    ? tr('尺寸不可用', 'Size unavailable')
                     : ' '}
               </small>
             </div>
             <span>
               {s
-                ? s.sheets + ' 张　' + pct(s.efficiency)
+                ? s.sheets + tr(' 张　', s.sheets === 1 ? ' sheet · ' : ' sheets · ') + pct(s.efficiency)
                 : error
-                  ? '放不下或输入无效'
+                  ? tr('放不下或输入无效', 'Does not fit or invalid input')
                   : failure
-                    ? '未能试算'
-                    : '试算中…'}
+                    ? tr('未能试算', 'Could not compare')
+                    : tr('试算中…', 'Calculating…')}
             </span>
             <ChevronRight />
           </button>
         )
       })}
-      <p>面积按整张原板计，使用智能排版的结果。不同规格可用同单价时按张数比较，按面积计价时看总面积。</p>
+      <p>
+        {tr(
+          '面积按整张原板计，使用智能排版的结果。不同规格可用同单价时按张数比较，按面积计价时看总面积。',
+          'Areas include full sheets in the optimized layout. Compare sheet counts when prices match, or total area when priced by area.',
+        )}
+      </p>
     </>
   )
 }

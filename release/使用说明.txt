@@ -1,5 +1,8 @@
 寸木 Grainplan 1.0
-简体中文 · 离线版
+简体中文 / English · 离线版
+
+点顶部「EN」切换到英文，点「中文」切回。英文说明见 Guide.en.txt。
+英文清单示例是 example.en.csv。中英文表头都可以导入，零件名按原文保留。
 
 先打开 Grainplan.html。使用新版 Edge 或 Chrome 即可，无需安装、登录或联网。
 如在压缩包内，请先解压。

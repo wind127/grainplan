@@ -1,6 +1,7 @@
+import { tr, getLanguage } from './language'
 import { useEffect, useMemo, useState } from 'react'
 import { parseJob } from './io'
-import { samples } from './samples'
+import { sampleJobs, localizedExample } from './samples'
 import type { Job, Plan } from './types'
 
 import { launch } from './launch'
@@ -12,13 +13,15 @@ const recover = () => {
   } catch {
     /* Storage can be disabled for local files. */
   }
-  return samples[0]
+  return sampleJobs()[0]
 }
 
 export function useJob() {
   const [history, record] = useState(() => ({ jobs: [recover()], at: 0, field: '', when: 0 }))
   const { jobs, at } = history
-  const job = jobs[at]
+  const language = getLanguage()
+  const source = jobs[at]
+  const job = useMemo(() => localizedExample(source), [source, language])
   const edit = (data: Job, field = '') =>
     record((old) => {
       const when = Date.now()
@@ -46,7 +49,7 @@ export function useJob() {
     } catch (e) {
       return { error: (e as Error).message }
     }
-  }, [job])
+  }, [job, language])
   type Result = { source: Job; plans?: Plan[]; error?: string; saved?: boolean }
   const [result, finish] = useState<Result>()
   useEffect(() => {
@@ -72,10 +75,22 @@ export function useJob() {
           worker?.terminate()
         }
         worker.onerror = () =>
-          finish({ source: job, error: '浏览器无法运行排版程序，请用新版 Edge 或 Chrome 打开。' })
-        worker.postMessage({ job: checked.job })
+          finish({
+            source: job,
+            error: tr(
+              '浏览器无法运行排版程序，请用新版 Edge 或 Chrome 打开。',
+              'The layout engine could not run. Try a recent version of Edge or Chrome.',
+            ),
+          })
+        worker.postMessage({ job: checked.job, language })
       } catch {
-        finish({ source: job, error: '无法启动本地计算。请检查浏览器是否允许 Web Worker。' })
+        finish({
+          source: job,
+          error: tr(
+            '无法启动本地计算。请检查浏览器是否允许 Web Worker。',
+            'Could not start local calculations. Check that the browser allows Web Workers.',
+          ),
+        })
       }
     }, 90)
     return () => {

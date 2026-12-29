@@ -1,3 +1,4 @@
+import { tr } from './language'
 import type { Job, Plan, Rect, Cut } from './types'
 
 export const area = (r: Pick<Rect, 'w' | 'h'>) => r.w * r.h
@@ -33,7 +34,11 @@ export function summary(job: Job, plan: Plan) {
 
 export function instruction(c: Cut) {
   const x = c.axis === 'x'
-  return { direction: x ? '竖切' : '横切', edge: x ? '左' : '上', distance: c.at - (x ? c.x : c.y) }
+  return {
+    direction: x ? tr('竖切', 'Vertical') : tr('横切', 'Horizontal'),
+    edge: x ? tr('左', 'left') : tr('上', 'top'),
+    distance: c.at - (x ? c.x : c.y),
+  }
 }
 
 // Stage n contains n finished cuts. The next live rectangle is highlighted.
@@ -41,7 +46,7 @@ export function afterCuts(job: Job, cuts: Cut[], count: number) {
   const live: Rect[] = [{ x: job.trim, y: job.trim, w: job.w - job.trim * 2, h: job.h - job.trim * 2 }]
   for (const c of cuts.slice(0, count)) {
     const idx = live.findIndex((r) => r.x === c.x && r.y === c.y && r.w === c.w && r.h === c.h)
-    if (idx < 0) throw new Error('找不到待切矩形')
+    if (idx < 0) throw new Error(tr('找不到待切矩形', 'Cannot find the block for this cut.'))
     const [r] = live.splice(idx, 1)
     const next = c.at + job.kerf
     if (c.axis === 'x') {

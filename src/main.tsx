@@ -1,3 +1,4 @@
+import { tr, getLanguage, setLanguage } from './language'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { useState, useEffect, useRef, useMemo } from 'react'
@@ -105,35 +106,47 @@ function Playback({
         {cut ? (
           <>
             <strong>
-              第 {stage + 1} / {total} 刀
+              {tr('第', 'Cut')} {stage + 1} / {total} {tr('刀', '')}
             </strong>
             <span>
-              {t.direction} · 距当前块{t.edge}边 <b>{t.distance} mm</b>
+              {t.direction} {tr(`· 距当前块${t.edge}边`, `· from the ${t.edge} edge`)} <b>{t.distance} mm</b>
             </span>
             <small>
-              待切 {dim(cut)}　原点 ({cut.x}, {cut.y})
+              {tr('待切', 'Blank')} {dim(cut)}　{tr('原点 (', ' Origin (')}
+              {cut.x}, {cut.y})
             </small>
           </>
         ) : (
           <strong>
-            {total ? '本张已完成' : '无需分割'} · {sheet.pieces.length} 件
+            {total ? tr('本张已完成', 'Sheet complete') : tr('无需分割', 'No cuts required')} ·{' '}
+            {sheet.pieces.length} {tr('件', sheet.pieces.length === 1 ? 'part' : 'parts')}
           </strong>
         )}
-        <button className="quiet" onClick={steps} title="切割顺序" aria-label="全部步骤 · 切割顺序">
+        <button
+          className="quiet"
+          onClick={steps}
+          title={tr('切割顺序', 'Cut sequence')}
+          aria-label={tr('全部步骤 · 切割顺序', 'All steps · Cut sequence')}
+        >
           <ListOrdered />
-          <span>全部步骤</span>
+          <span>{tr('全部步骤', 'All steps')}</span>
         </button>
       </div>
       <div className="timeline">
-        <button className="icon" onClick={() => set(0)} aria-label="回到起点" title="回到起点">
+        <button
+          className="icon"
+          onClick={() => set(0)}
+          aria-label={tr('回到起点', 'Restart')}
+          title={tr('回到起点', 'Restart')}
+        >
           <SkipBack />
         </button>
         <button
           className="icon"
           disabled={!stage}
           onClick={() => set(stage - 1)}
-          aria-label="上一步"
-          title="上一步"
+          aria-label={tr('上一步', 'Previous cut')}
+          title={tr('上一步', 'Previous cut')}
         >
           <StepBack />
         </button>
@@ -141,7 +154,7 @@ function Playback({
           className="icon primary"
           onClick={toggle}
           disabled={!total}
-          aria-label={running ? '暂停' : '播放'}
+          aria-label={running ? tr('暂停', 'Pause') : tr('播放', 'Play')}
         >
           {running ? <Pause /> : <Play />}
         </button>
@@ -149,26 +162,43 @@ function Playback({
           className="icon"
           disabled={stage === total}
           onClick={() => set(stage + 1)}
-          aria-label="下一步"
-          title="下一步"
+          aria-label={tr('下一步', 'Next cut')}
+          title={tr('下一步', 'Next cut')}
         >
           <StepForward />
         </button>
         <input
-          aria-label="已完成刀数"
+          aria-label={tr('已完成刀数', 'Cuts completed')}
           type="range"
           min="0"
           max={total}
           value={stage}
           onChange={(e) => set(+e.target.value)}
         />
-        <span>已切 {stage} 刀</span>
+        <span>
+          {tr('已切', 'Completed')} {stage} {tr('刀', stage === 1 ? 'cut' : 'cuts')}
+        </span>
       </div>
     </div>
   )
 }
 
 function App() {
+  const [lang, chooseLanguage] = useState(getLanguage)
+  function toggleLanguage() {
+    const next = lang === 'en' ? 'zh' : 'en'
+    setLanguage(next)
+    chooseLanguage(next)
+    try {
+      localStorage.setItem('grainplan.language', next)
+    } catch {
+      // A local file may have no storage. The current session still works.
+    }
+  }
+  useEffect(() => {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
+    document.title = tr('寸木 Grainplan · 板材排版', 'Grainplan · Sheet layout')
+  }, [lang])
   const { job, valid, edit, jump, undo, redo, plans: computed, error, saved } = useJob()
   const [modal, open] = useState<Modal>()
   const [drawer, show] = useState(false)
@@ -215,9 +245,9 @@ function App() {
     )
     return example && !audit(valid, example.plan).length ? [...computed, example.plan] : computed
   }, [computed, valid])
-  const labels = plans?.length === 3 ? modes : modes.slice(0, 2)
+  const labels = modes().slice(0, plans?.length === 3 ? 3 : 2)
   const choices = more && plans ? [...plans, more] : plans
-  const names = more ? [...labels, '单板补搜'] : labels
+  const names = more ? [...labels, tr('单板补搜', 'Single-sheet search')] : labels
   const plan = choices?.[mode]
   const sheet = plan?.sheets[index]
   const stats = useMemo(() => (valid && plan ? summary(valid, plan) : undefined), [plan, valid])
@@ -324,14 +354,14 @@ function App() {
     mode !== 0
       ? names[mode]
       : more
-        ? '有单板解'
+        ? tr('有单板解', 'Fits on one sheet')
         : eligible
-          ? '试试单板补搜'
+          ? tr('试试单板补搜', 'Try one sheet')
           : plans?.length === 3
-            ? '有手工方案'
+            ? tr('有手工方案', 'Manual plan')
             : save
-              ? '比基础少 ' + save + ' 张'
-              : '方案对比'
+              ? tr(`比基础少 ${save} 张`, `Saved ${save} ${save === 1 ? 'sheet' : 'sheets'}`)
+              : tr('方案对比', 'Compare')
   const currentView = (k: View, text: string, Icon: typeof Box) => (
     <button aria-pressed={view === k} onClick={() => enter(k)}>
       <Icon />
@@ -345,18 +375,18 @@ function App() {
         <div className="divide" />
         <button
           className="project"
-          aria-label={'修改项目名称 ' + job.title}
-          title="修改项目名称"
+          aria-label={tr('修改项目名称 ', 'Rename project ') + job.title}
+          title={tr('修改项目名称', 'Rename project')}
           onClick={() => open('rename')}
         >
-          <strong>{job.title || '新建项目'}</strong>
+          <strong>{job.title || tr('新建项目', 'New project')}</strong>
           <Pencil size={14} />
         </button>
         <div className="history">
           <button
             className="icon"
-            aria-label="撤销"
-            title="撤销 (Ctrl+Z)"
+            aria-label={tr('撤销', 'Undo')}
+            title={tr('撤销 (Ctrl+Z)', 'Undo (Ctrl+Z)')}
             disabled={!undo}
             onClick={() => jump(-1)}
           >
@@ -364,8 +394,8 @@ function App() {
           </button>
           <button
             className="icon"
-            aria-label="重做"
-            title="重做 (Ctrl+Shift+Z)"
+            aria-label={tr('重做', 'Redo')}
+            title={tr('重做 (Ctrl+Shift+Z)', 'Redo (Ctrl+Shift+Z)')}
             disabled={!redo}
             onClick={() => jump(1)}
           >
@@ -373,35 +403,65 @@ function App() {
           </button>
         </div>
         <div className="spacer" />
+        <button
+          className="language"
+          lang={lang === 'en' ? 'zh-CN' : 'en'}
+          aria-label={tr('EN · Switch to English', '中文 · 切换到中文')}
+          onClick={toggleLanguage}
+        >
+          {tr('EN', '中文')}
+        </button>
         <div className="save" aria-live="polite">
           {saved && <Check size={14} />}
-          {error ? '未保存' : !plans ? '计算中…' : saved ? '已在本机保存' : '请导出备份'}
+          {error
+            ? tr('未保存', 'Unsaved')
+            : !plans
+              ? tr('计算中…', 'Working…')
+              : saved
+                ? tr('已在本机保存', 'Saved locally')
+                : tr('请导出备份', 'Export a backup')}
         </div>
-        <button className="icon" aria-label="使用指南" title="使用指南" onClick={() => open('help')}>
+        <button
+          className="icon"
+          aria-label={tr('使用指南', 'User guide')}
+          title={tr('使用指南', 'User guide')}
+          onClick={() => open('help')}
+        >
           <CircleHelp />
         </button>
-        <button className="secondary" aria-label="打开文件" onClick={() => open('import')}>
+        <button className="secondary" aria-label={tr('打开文件', 'Open file')} onClick={() => open('import')}>
           <FileUp />
-          <span>打开</span>
+          <span>{tr('打开', 'Open')}</span>
         </button>
-        <button className="primary" disabled={!sheet} aria-label="导出方案" onClick={() => open('export')}>
+        <button
+          className="primary"
+          disabled={!sheet}
+          aria-label={tr('导出方案', 'Export layout')}
+          onClick={() => open('export')}
+        >
           <Download />
-          <span>导出方案</span>
+          <span>{tr('导出方案', 'Export')}</span>
           <ChevronDown size={14} />
         </button>
       </header>
       <main>
-        {drawer && <button className="mask" aria-label="收起清单" onClick={() => show(false)} />}
+        {drawer && (
+          <button
+            className="mask"
+            aria-label={tr('收起清单', 'Close parts list')}
+            onClick={() => show(false)}
+          />
+        )}
         <aside className={drawer ? 'visible' : ''}>
           <div className="mobile-actions">
-            <button className="icon" title="撤销" disabled={!undo} onClick={() => jump(-1)}>
+            <button className="icon" title={tr('撤销', 'Undo')} disabled={!undo} onClick={() => jump(-1)}>
               <Undo2 />
             </button>
-            <button className="icon" title="重做" disabled={!redo} onClick={() => jump(1)}>
+            <button className="icon" title={tr('重做', 'Redo')} disabled={!redo} onClick={() => jump(1)}>
               <Redo2 />
             </button>
             <button className="primary" onClick={() => show(false)}>
-              查看排版
+              {tr('查看排版', 'View layout')}
               <ChevronRight />
             </button>
           </div>
@@ -419,19 +479,19 @@ function App() {
           <div className="tools">
             <button className="editMobile secondary" onClick={() => show(true)}>
               <PanelLeft />
-              清单
+              {tr('清单', 'Parts')}
             </button>
             <div className="tabs">
-              {currentView('plan', '排版图', LayoutPanelTop)}
-              {currentView('split', '拆件', Box)}
-              {currentView('play', '逐刀回放', Scissors)}
+              {currentView('plan', tr('排版图', 'Layout'), LayoutPanelTop)}
+              {currentView('split', tr('拆件', 'Exploded'), Box)}
+              {currentView('play', tr('逐刀回放', 'Replay'), Scissors)}
             </div>
             <span className="spacer" />
             <div className="tools-right">
               <button
                 className="icon"
-                title="切换木纹"
-                aria-label="木纹"
+                title={tr('切换木纹', 'Toggle wood grain')}
+                aria-label={tr('木纹', 'Wood grain')}
                 aria-pressed={grainOn}
                 onClick={() => texture(!grainOn)}
               >
@@ -440,20 +500,20 @@ function App() {
               <div className="divide" />
               <button
                 className="icon"
-                title="缩小"
-                aria-label="缩小"
+                title={tr('缩小', 'Zoom out')}
+                aria-label={tr('缩小', 'Zoom out')}
                 disabled={zoom <= 0.5}
                 onClick={() => magnify(zoom - 0.25)}
               >
                 <Minus />
               </button>
-              <button className="zoom" title="还原比例" onClick={() => magnify(1)}>
+              <button className="zoom" title={tr('还原比例', 'Reset zoom')} onClick={() => magnify(1)}>
                 {Math.round(zoom * 100)}%
               </button>
               <button
                 className="icon"
-                title="放大"
-                aria-label="放大"
+                title={tr('放大', 'Zoom in')}
+                aria-label={tr('放大', 'Zoom in')}
                 disabled={zoom >= 3}
                 onClick={() => magnify(zoom + 0.25)}
               >
@@ -461,8 +521,8 @@ function App() {
               </button>
               <button
                 className="icon"
-                title="适应画布"
-                aria-label="适应画布"
+                title={tr('适应画布', 'Fit to view')}
+                aria-label={tr('适应画布', 'Fit to view')}
                 onClick={() => {
                   magnify(1)
                   rotate(22)
@@ -475,12 +535,16 @@ function App() {
           {sheet && valid && plan && stats ? (
             <div className="desk">
               <div className="caption">
-                <span>第 {index + 1} 张</span> <i /> {sheet.pieces.length} 件 <i /> 本张利用率{' '}
+                <span>
+                  {tr('第', 'Sheet')} {index + 1} {tr('张', '')}
+                </span>{' '}
+                <i /> {sheet.pieces.length} {tr('件', sheet.pieces.length === 1 ? 'part' : 'parts')} <i />{' '}
+                {tr('本张利用率', 'Utilization')}{' '}
                 {pct(sheet.pieces.reduce((v, p) => v + area(p), 0) / area(valid))}
                 <span className="spacer" />
                 <span className="verified">
                   <BadgeCheck />
-                  已逐刀校验
+                  {tr('已逐刀校验', 'Cuts verified')}
                 </span>
               </div>
               <Board
@@ -514,22 +578,26 @@ function App() {
                       <b>
                         {part && piece
                           ? code(job.parts.indexOf(part)) + piece.copy + ' ' + part.name
-                          : '余料'}
+                          : tr('余料', 'Offcut')}
                       </b>
                       <span>
-                        {dim(selected)} mm{piece?.rotated ? ' · 已转 90°' : ''}
+                        {dim(selected)} mm{piece?.rotated ? tr(' · 已转 90°', ' · Rotated 90°') : ''}
                       </span>
                       <span>
                         X {selected.x}　Y {selected.y}
                       </span>
-                      <button className="icon" title="取消选中" onClick={() => pick(undefined)}>
+                      <button
+                        className="icon"
+                        title={tr('取消选中', 'Deselect')}
+                        onClick={() => pick(undefined)}
+                      >
                         <X />
                       </button>
                     </div>
                   ) : view === 'split' ? (
                     <label className="rotate">
                       <Rotate3D />
-                      观察角度
+                      {tr('观察角度', 'View angle')}
                       <input
                         type="range"
                         min="0"
@@ -542,9 +610,11 @@ function App() {
                   ) : (
                     <div className="legend">
                       <span className="hatch" />
-                      余料
+                      {tr('余料', 'Offcut')}
                       <span className="kerf" />
-                      锯缝与修边<span>↻</span>已旋转 <i /> 单位 mm
+                      {tr('锯缝与修边', 'Kerf & trim')}
+                      <span>↻</span>
+                      {tr('已旋转', 'Rotated')} <i /> {tr('单位 mm', 'mm')}
                     </div>
                   )}
                 </div>
@@ -554,51 +624,51 @@ function App() {
                   {plan.sheets.map((s, i) => (
                     <button
                       className="thumb"
-                      aria-label={'第' + (i + 1) + '张原板'}
+                      aria-label={tr('第', 'Sheet ') + (i + 1) + tr('张原板', '')}
                       aria-pressed={index === i}
                       key={i}
                       onClick={() => choose(i)}
                     >
-                      <Thumbnail job={valid} sheet={s} />第 {i + 1} 张
+                      <Thumbnail job={valid} sheet={s} />
+                      {tr('第', 'Sheet')} {i + 1} {tr('张', '')}
                     </button>
                   ))}
                 </div>
                 <button className="secondary waste" onClick={() => open('waste')}>
                   <Grid2X2 />
-                  余料明细
+                  {tr('余料明细', 'Offcuts')}
                 </button>
               </div>
               <footer data-testid="stats">
                 <div className="metric featured">
-                  <small>总利用率</small>
+                  <small>{tr('总利用率', 'Utilization')}</small>
                   <strong>{pct(stats.efficiency)}</strong>
                 </div>
                 <div className="metric">
-                  <small>原板用量</small>
+                  <small>{tr('原板用量', 'Sheets')}</small>
                   <strong>
-                    {stats.sheets} <em>张</em>
+                    {stats.sheets} <em>{tr('张', '')}</em>
                   </strong>
                 </div>
                 <div className="metric">
-                  <small>成品件数</small>
+                  <small>{tr('成品件数', 'Parts')}</small>
                   <strong>
-                    {stats.pieces} <em>件</em>
+                    {stats.pieces} <em>{tr('件', '')}</em>
                   </strong>
                 </div>
                 <div className="metric">
-                  <small>切割次数</small>
+                  <small>{tr('切割次数', 'Cuts')}</small>
                   <strong>
-                    {stats.cuts} <em>刀</em>
+                    {stats.cuts} <em>{tr('刀', '')}</em>
                   </strong>
                 </div>
                 <button
-                  aria-label={badge === '方案对比' ? badge : '方案对比 ' + badge}
                   onClick={() => open('compare')}
                   className="compare"
                 >
                   <ChartNoAxesColumn />
                   <span>
-                    {badge !== '方案对比' && <small>方案对比</small>}
+                    {badge !== tr('方案对比', 'Compare') && <small>{tr('方案对比 ', 'Compare ')}</small>}
                     {badge}
                   </span>
                   <ChevronRight />
@@ -610,21 +680,21 @@ function App() {
               {error ? (
                 <>
                   <AlertCircle />
-                  <b>需要调整清单</b>
+                  <b>{tr('需要调整清单', 'Check your parts list')}</b>
                   <p>{error}</p>
                   <button className="primary editMobile" onClick={() => show(true)}>
-                    调整清单
+                    {tr('调整清单', 'Edit parts')}
                   </button>
                   {undo && (
                     <button className="secondary" onClick={() => jump(-1)}>
-                      撤销上一步
+                      {tr('撤销上一步', 'Undo last edit')}
                     </button>
                   )}
                 </>
               ) : (
                 <>
                   <Layers />
-                  正在排版并校验…
+                  {tr('正在排版并校验…', 'Laying out and checking cuts…')}
                 </>
               )}
             </div>
@@ -653,5 +723,10 @@ function App() {
       {valid && plan && <PrintSheets job={valid} plan={plan} />}
     </>
   )
+}
+try {
+  if (localStorage.getItem('grainplan.language') === 'en') setLanguage('en')
+} catch {
+  // Keep the original Chinese default when storage is disabled.
 }
 createRoot(document.getElementById('root')!).render(<App />)

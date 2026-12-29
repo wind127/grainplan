@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { cutsCSV, parseJob, partsCSV, planCSV, readCSV, sheetSVG } from '../src/io'
+import { getLanguage, setLanguage } from '../src/language'
+import { afterCuts, instruction } from '../src/metrics'
 import type { Job, Part, Plan } from '../src/types'
 
 const p: Part = { id: 'p1', name: '侧板', w: 300, h: 500, qty: 1, rotate: true }
@@ -115,6 +117,77 @@ test('极细板材仍保留零件元数据，省略无法辨读的印刷文字�
   assert.doesNotMatch(svg, /NaN|Infinity|undefined/)
 })
 
+test('中英清单互读，切换时保留原文、编号、旋转许可和公式防护', () => {
+  const parts = [p, { ...p, id: 'p2', name: '=木,"A"', rotate: false }]
+  const zh = partsCSV(parts)
+  assert.equal(getLanguage(), 'zh')
+  setLanguage('en')
+  let en: string
+  try {
+    en = partsCSV(parts)
+    assert.equal(en.split('\r\n')[0], '\ufeffID,Name,Width(mm),Height(mm),Quantity,Rotate')
+    assert.equal(en.split('\r\n')[1], 'p1,侧板,300,500,1,Yes')
+    assert.equal(en.split('\r\n')[2], `p2,"'=木,""A""",300,500,1,No`)
+    assert.deepEqual(readCSV(zh), parts)
+    assert.deepEqual(readCSV(en), parts)
+    assert.deepEqual(parseJob(job), job)
+  } finally {
+    setLanguage('zh')
+  }
+  assert.deepEqual(readCSV(en), parts)
+  assert.equal(partsCSV(parts), zh)
+})
+
+test('英文坐标、旋转、逐刀回放和损耗与中文计算一致', () => {
+  const [vertical, horizontal] = plan.sheets[0].cuts
+  const before = afterCuts(job, [vertical, horizontal], 2)
+  setLanguage('en')
+  try {
+    assert.deepEqual(afterCuts(job, [vertical, horizontal], 2), before)
+    assert.deepEqual(instruction(vertical), { direction: 'Vertical', edge: 'left', distance: 500 })
+    assert.deepEqual(instruction(horizontal), { direction: 'Horizontal', edge: 'top', distance: 300 })
+    assert.throws(() => afterCuts(job, [horizontal], 1), /Cannot find the block/)
+    const positions = planCSV(job, plan).split('\r\n')
+    assert.match(positions[0], /^\ufeffProject,Sheet,ID,Name,Copy,.*Rotated 90°,Drawing ID$/)
+    assert.equal(positions[1], '书柜,1,p1,侧板,1,5,5,500,300,Yes,A1')
+    const cuts = cutsCSV(job, plan).split('\r\n')
+    assert.match(cuts[0], /^\ufeffProject,Sheet,Cut,Direction,Axis,/)
+    assert.equal(cuts[1], '书柜,1,1,Vertical,x,505,500,5,5,590,301,3,3')
+    assert.equal(cuts[2], '书柜,1,2,Horizontal,y,305,300,5,5,500,301,3,1')
+    const svg = sheetSVG(job, plan, 0)
+    assert.match(svg, /书柜 · Sheet 1/)
+    assert.match(svg, /A1 · 侧板 #1 · 500 × 300 mm · X 5, Y 5 · Rotated 90°/)
+    assert.match(svg, /A1 R 侧板/)
+    assert.match(svg, /1 piece  \/  2 cuts \(excluding trim\)/)
+    assert.match(svg, /Do not scale the drawing/)
+    assert.match(svg, /R = rotated 90°/)
+    const small = sheetSVG({ ...job, w: 20000, h: 20000 }, plan, 0)
+    assert.match(small, /1 piece too small to label\. See the coordinates CSV\./)
+    assert.throws(() => sheetSVG(job, plan, -1), /selected sheet/)
+  } finally {
+    setLanguage('zh')
+  }
+  assert.deepEqual(instruction(vertical), { direction: '竖切', edge: '左', distance: 500 })
+  assert.match(sheetSVG(job, plan, 0), /按标注尺寸复核，请勿量图取数/)
+})
+
+test('英文校验提示保留物理行号、列名和可旋转提示', () => {
+  const header = '名称,宽,高,数量,允许旋转\n\n'
+  setLanguage('en')
+  try {
+    assert.throws(() => readCSV(header + '侧板,0,1,1,否'), /CSV row 3: Width must be an integer from 1 to 20000/)
+    assert.throws(() => readCSV(header + 'a,1,1,1,maybe'), /CSV row 3: Enter Yes or No for Rotate/)
+    assert.throws(() => readCSV(header + '"abc'), /CSV row 3: Missing closing quote/)
+    assert.throws(() => readCSV('name,w,h,units\na,1,1,1'), /Unknown header in column 4/)
+    assert.throws(() => parseJob({ ...job, kerf: -1 }), /Kerf must be an integer from 0 to 20/)
+    assert.throws(() => parseJob({ ...job, parts: [p, p] }), /Part row 2: Duplicate ID/)
+    assert.throws(() => parseJob({ ...job, parts: [{ ...p, rotate: false }] }), /Part row 1.*590 × 301 mm.*Allow rotation/)
+    assert.throws(() => parseJob({ ...job, h: 309 }), /590 × 299 mm.*Adjust the part/)
+  } finally {
+    setLanguage('zh')
+  }
+})
+
 // Optional, independent browser pass. A parsed SVG can still print labels outside a part.
 const channel = process.env.GRAINPLAN_SVG_BROWSER
 if (channel) test('真实字体下，SVG 标签不越出件框或纸张安全区', async () => {
@@ -139,7 +212,10 @@ if (channel) test('真实字体下，SVG 标签不越出件框或纸张安全区
       }))
       const j = parseJob({ title: '中文<>测试&'.repeat(8), w, h, kerf: 3, trim: 0, parts })
       const result = baseline(j)
-      result.sheets.forEach((_, k) => drawings.push(sheetSVG(j, result, k)))
+      for (const language of ['zh', 'en'] as const) {
+        setLanguage(language)
+        result.sheets.forEach((_, k) => drawings.push(sheetSVG(j, result, k)))
+      }
     }
     const stats = await page.evaluate(async files => {
       let pieces = 0
@@ -176,6 +252,7 @@ if (channel) test('真实字体下，SVG 标签不越出件框或纸张安全区
     assert.ok(stats.pieces > 500 && stats.labels > 500)
     assert.deepEqual(stats.issues, [])
   } finally {
+    setLanguage('zh')
     await browser.close()
   }
 })

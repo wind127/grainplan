@@ -1,3 +1,4 @@
+import { tr } from './language'
 import type { Job, Part } from './types'
 import {
   Check,
@@ -53,7 +54,10 @@ export function Editor({ job, edit, open, inspect, hover, active, error }: Props
   function add() {
     let id = 'P' + (job.parts.length + 1)
     while (job.parts.some((p) => p.id === id)) id += 'a'
-    edit({ ...job, parts: [...job.parts, { id, name: '新零件', w: 300, h: 200, qty: 1, rotate: false }] })
+    edit({
+      ...job,
+      parts: [...job.parts, { id, name: tr('新零件', 'New part'), w: 300, h: 200, qty: 1, rotate: false }],
+    })
     requestAnimationFrame(() =>
       list.current?.querySelector<HTMLInputElement>('.part:last-child input')?.select(),
     )
@@ -65,37 +69,42 @@ export function Editor({ job, edit, open, inspect, hover, active, error }: Props
         <div className="heading">
           <h2>
             <Layers />
-            原板规格
+            {tr('原板规格', 'Stock')}
           </h2>
           <button onClick={() => open('stock')} className="quiet">
-            原板试算
+            {tr('原板试算', 'Compare sizes')}
             <ChevronDown size={14} />
           </button>
         </div>
         <div className="stock-grid">
-          {stock('w', '原板宽')}
-          {stock('h', '原板高')}
-          {stock('kerf', '锯缝')}
-          {stock('trim', '单边修边')}
+          {stock('w', tr('原板宽', 'Sheet width'))}
+          {stock('h', tr('原板高', 'Sheet height'))}
+          {stock('kerf', tr('锯缝', 'Kerf'))}
+          {stock('trim', tr('单边修边', 'Trim per edge'))}
         </div>
       </section>
       <section className="bill">
         <div className="heading">
           <h2>
             <ClipboardList />
-            零件清单 <span className="counter">{count} 件</span>
+            {tr('零件清单', 'Parts')}{' '}
+            <span className="counter">
+              {count} {tr('件', 'pcs')}
+            </span>
           </h2>
           <button className="quiet green" onClick={() => open('import')}>
             <Import size={15} />
-            导入
+            {tr('导入', 'Import')}
           </button>
         </div>
         <div className="table-head part-grid">
-          <span>名称</span>
-          <span>宽</span>
-          <span>高</span>
-          <span>数量</span>
-          <span title="勾选后允许宽高互换">可转</span>
+          <span>{tr('名称', 'Name')}</span>
+          <span>{tr('宽', 'Width')}</span>
+          <span>{tr('高', 'Height')}</span>
+          <span>{tr('数量', 'Qty')}</span>
+          <span title={tr('勾选后允许宽高互换', 'Allow swapping width and height')}>
+            {tr('可转', 'Turn')}
+          </span>
         </div>
         <div className="rows" ref={list}>
           {job.parts.map((part, i) => {
@@ -105,7 +114,7 @@ export function Editor({ job, edit, open, inspect, hover, active, error }: Props
                 { ...job, parts: job.parts.map((p) => (p.id === id ? { ...p, ...d } : p)) },
                 field ? field + ':' + id : undefined,
               )
-            const label = '第' + (i + 1) + '行'
+            const label = tr('第', 'Row ') + (i + 1) + tr('行', ' ')
             const field = (k: 'w' | 'h' | 'qty', name: string) => (
               <NumberBox label={label + name} v={part[k]} set={(v) => update({ [k]: v }, k)} />
             )
@@ -120,14 +129,14 @@ export function Editor({ job, edit, open, inspect, hover, active, error }: Props
                   <button
                     className="code"
                     style={{ background: color(i) }}
-                    title={'定位 ' + part.name}
-                    aria-label={'定位' + label}
+                    title={tr('定位 ', 'Locate ') + part.name}
+                    aria-label={tr('定位', 'Locate ') + label}
                     onClick={() => inspect(id)}
                   >
                     {code(i)}
                   </button>
                   <input
-                    aria-label={label + '名称'}
+                    aria-label={label + tr('名称', 'name')}
                     type="text"
                     value={part.name}
                     title={part.name}
@@ -135,22 +144,26 @@ export function Editor({ job, edit, open, inspect, hover, active, error }: Props
                     onFocus={(e) => e.target.select()}
                   />
                 </div>
-                {field('w', '宽')}
-                {field('h', '高')}
-                {field('qty', '数量')}
+                {field('w', tr('宽', 'width'))}
+                {field('h', tr('高', 'height'))}
+                {field('qty', tr('数量', 'quantity'))}
                 <button
                   className="tick"
                   aria-pressed={part.rotate}
-                  aria-label={label + '允许旋转'}
-                  title={part.rotate ? '允许旋转 90°' : '锁定方向'}
+                  aria-label={label + tr('允许旋转', 'allow rotation')}
+                  title={
+                    part.rotate
+                      ? tr('允许旋转 90°', 'Rotation allowed (90°)')
+                      : tr('锁定方向', 'Orientation locked')
+                  }
                   onClick={() => update({ rotate: !part.rotate })}
                 >
                   <span>{part.rotate && <Check size={13} strokeWidth={3} />}</span>
                 </button>
                 <button
                   className="trash"
-                  aria-label={'移除' + label}
-                  title="移除此行"
+                  aria-label={tr('移除', 'Remove ') + label}
+                  title={tr('移除此行', 'Remove row')}
                   onClick={() => {
                     hover()
                     edit({ ...job, parts: job.parts.filter((p) => p !== part) })
@@ -164,11 +177,14 @@ export function Editor({ job, edit, open, inspect, hover, active, error }: Props
         </div>
         <button className="add" disabled={job.parts.length >= 60} onClick={add}>
           <Plus size={16} />
-          添加零件
+          {tr('添加零件', 'Add part')}
         </button>
         <div className="hint">
           <RotateCw size={13} />
-          勾选「可转」允许转动 90°，有纹向要求时取消勾选。
+          {tr(
+            '勾选「可转」允许转动 90°，有纹向要求时取消勾选。',
+            'Select Turn to allow 90° rotation. Clear it for a fixed grain direction.',
+          )}
         </div>
         {error && (
           <div className="alert" role="alert">
@@ -179,11 +195,11 @@ export function Editor({ job, edit, open, inspect, hover, active, error }: Props
       <div className="left-foot">
         <button className="quiet" onClick={() => open('projects')}>
           <FolderOpen size={16} />
-          新建与示例
+          {tr('新建与示例', 'New & examples')}
         </button>
         <span>
           <SquareStack size={14} />
-          单位 mm
+          {tr('单位 mm', 'mm')}
         </span>
       </div>
     </>

@@ -1,0 +1,32 @@
+Grainplan · Offline workbench
+
+Extract the entire folder and open Grainplan.html in a recent version of Edge or Chrome.
+Choose EN in the header for English or 中文 for Simplified Chinese. The browser remembers
+your choice when local storage is available. The separate benchmark page is in Chinese.
+
+Start with the example
+
+1. Choose New & examples, then Four staggered layers. You should see 16 parts on two sheets.
+2. Choose Compare, then Try a single-sheet search. Expect one sheet and 15 cuts.
+3. Choose Replay. The dashed orange line marks the next cut. Measure from the left or
+   top of the current piece. The cut count excludes the initial trim on all four edges.
+
+Import a list
+
+1. Save your current project as JSON first. Import replaces the parts in your current draft.
+2. Under Parts, choose Import, then Choose a local file. Open example.en.csv from this folder.
+3. Check that you see two side panels and four shelves. Clear Turn for parts with a fixed
+   grain direction. Each job uses one size and material. Enter whole millimeters, with a
+   maximum of 60 rows and 300 parts.
+
+Save and print
+
+Export the project JSON to reopen the inputs. Opening it recalculates the layout.
+Save the coordinates, cut sequence and drawing separately to keep an exact result.
+Switching the language changes export labels and keeps your own part names intact.
+For printing, choose A4 landscape and turn off browser headers and footers.
+
+Use the labeled dimensions for planning. Check machine limits, workholding, material
+defects and edge banding separately. The model covers only rectangular through-cuts.
+For more than eight parts a better layout may exist. An unsuccessful single-sheet
+search does not rule out a solution.
