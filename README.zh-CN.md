@@ -11,19 +11,21 @@
 **一键部署 Prompt**　复制给本机 AI 助手。
 
 ```text
-离线安装 https://github.com/wind127/grainplan，保留已有项目，验证工作台和评测页后给我两个入口。
+请把 https://github.com/wind127/grainplan 离线安装到新目录，用独立浏览器配置验证「交错四层」由 2 张板、20 刀变为 1 张板、15 刀，打开评测页并返回两个文件的路径。
 ```
 
 [打开工作台](https://wind127.github.io/grainplan/)，看到「白蜡木餐边柜」和排版图后，点「逐刀回放」试走一遍。图纸和清单都留在本机。
 
+**想复现首图？** 先保存手头的项目，再从「新建与示例」切换到「交错四层」。按[单板补搜步骤](#复现一张板的排法)操作，16 件就能排成 **1 张板、15 刀**。
+
 **切换语言**　工作台默认简体中文，点顶部「EN」切到英文，点「中文」切回。浏览器允许本地存储时会记住选择。校验提示、CSV 表头、SVG 和打印标注随界面切换，保留你输入的项目名和零件名。独立评测页和演示录像仍为中文。
 
-**离线用**　[下载 ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip)，解压后用 Edge 或 Chrome 打开 `release/Grainplan.html`。保留整个 `release/` 文件夹，包括 `Benchmark.html`、说明与许可。更新前先备份。[查看独立对照](docs/challenger.md)
+**离线用**　[下载 ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip)，解压到新目录，用 Edge 或 Chrome 打开 `release/Grainplan.html`。打开 `release/Benchmark.html`，点「独立确认」查看评测结果。保留整个 `release/` 文件夹，包括说明与许可。更新前先备份。[查看独立对照](docs/challenger.md)
 
 ## 复现一张板的排法
 
 1. 从「新建与示例」打开「交错四层」。16 件都锁定方向，默认排法需要 **2 张板、20 刀**。
-2. 点「方案对比」再选「尝试单板补搜」。这份清单能排成 **1 张板、15 刀**，没有矩形余料。也可以切换到独立构造的手工排版，逐刀比较。
+2. 在结果栏的切割次数旁点「方案对比」，再选「尝试单板补搜」。这份清单能排成 **1 张板、15 刀**，没有矩形余料。也可以切换到独立构造的手工排版，逐刀比较。
 3. 打开「逐刀回放」，橙色虚线标出下一刀。每刀都要贯穿当前这块材料，几何校验通过后才能导出坐标表、切割顺序、矢量图或打印整单。
 
 换回默认的白蜡木餐边柜，可对照查看[排版图](docs/workbench.png)、[拆件视图](docs/exploded.png)和[逐刀回放](docs/replay.png)。

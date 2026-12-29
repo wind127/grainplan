@@ -11,19 +11,21 @@
 **One-line setup prompt** for a local AI assistant
 
 ```text
-Install https://github.com/wind127/grainplan offline without replacing existing projects, verify the workbench and benchmark, and return both paths.
+Install https://github.com/wind127/grainplan offline in a new folder, use a separate browser profile to verify the Four staggered layers example goes from 2 sheets and 20 cuts to 1 sheet and 15 cuts, open the benchmark and return both file paths.
 ```
 
 [Open the workbench](https://wind127.github.io/grainplan/). Choose **EN** in the header, then **Replay** (逐刀回放) to step through the default ash sideboard layout. The workbench starts in Simplified Chinese and remembers your choice when local storage is available. Drawings and lists stay on your device.
 
+**To match the demo**, save any current work first. Under **New & examples**, choose **Four staggered layers**. [Try the single-sheet search](#reproduce-the-single-sheet-layout) to fit all 16 parts on **1 sheet in 15 cuts**.
+
 The workbench, validation messages, CSV headers, SVG drawings and print labels follow your choice. Your own project and part names stay as entered. The separate benchmark dashboard and the recorded demo are in Chinese.
 
-**Offline** · [Download the ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip), extract it and open `release/Grainplan.html` in Chrome or Edge. Keep the entire `release/` folder, including `Benchmark.html`, instructions and licenses. Back up before updating. [Independent comparison](docs/challenger.md)
+**Offline** · [Download the ZIP](https://github.com/wind127/grainplan/archive/refs/heads/main.zip), extract it to a new folder and open `release/Grainplan.html` in Chrome or Edge. Open `release/Benchmark.html` and choose **独立确认** (independent validation) to see the results. Keep the entire `release/` folder, including instructions and licenses. Back up before updating. [Independent comparison](docs/challenger.md)
 
 ## Reproduce the single-sheet layout
 
 1. Under **New & examples** (新建与示例), open **Four staggered layers** (交错四层). All 16 parts have a fixed orientation. The default layout takes **2 sheets and 20 cuts**.
-2. Open **Compare** (方案对比) and choose **Try a single-sheet search** (尝试单板补搜). This case fits on **1 sheet in 15 cuts** with no rectangular offcuts. Switch to the independently designed manual layout to compare the cuts.
+2. In the results bar beside the cut count, click **Compare** (方案对比), then **Try a single-sheet search** (尝试单板补搜). This case fits on **1 sheet in 15 cuts** with no rectangular offcuts. Switch to the independently designed manual layout to compare the cuts.
 3. Open **Replay** (逐刀回放). The dashed orange line indicates the next cut. Each cut must run all the way across the current piece. The layout must pass its geometry checks before you can export coordinates, a cutting sequence or a vector drawing, or print the complete job.
 
 Switch back to the default ash sideboard to compare the [layout](docs/workbench.png), [exploded view](docs/exploded.png) and [cut replay](docs/replay.png).
