@@ -327,6 +327,13 @@ try {
   await upload(record)
   assert.equal(await page.locator('.part').count(), JSON.parse(record.buffer).parts.length)
   ok('评测页筛选、下载订单并在工作台复算')
+  const key = 'grainplan.draft.v1'
+  await page.evaluate((k) => localStorage.setItem(k, '{broken'), key)
+  await page.reload()
+  await sync()
+  assert.equal(await page.evaluate((k) => localStorage.getItem(k), key), '{broken')
+  assert.match(await page.locator('.save').innerText(), /请导出备份/)
+  ok('损坏的草稿保留原文，示例不会覆盖原文件')
   assert.deepEqual(errors, [])
   ok('无页面报错或外部网络请求')
 } catch (e) {

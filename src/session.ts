@@ -1,23 +1,25 @@
 import { tr, getLanguage } from './language'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { parseJob } from './io'
 import { sampleJobs, localizedExample } from './samples'
 import type { Job, Plan } from './types'
 
 import { launch } from './launch'
 const storage = 'grainplan.draft.v1'
-const recover = () => {
+const recover = (): { job: Job; original?: string | null } => {
   try {
     const value = localStorage.getItem(storage)
-    if (value) return parseJob(JSON.parse(value))
+    return { job: value === null ? sampleJobs()[0] : parseJob(JSON.parse(value)), original: value }
   } catch {
-    /* Storage can be disabled for local files. */
+    // Never replace an unreadable draft with the sample on startup.
+    return { job: sampleJobs()[0] }
   }
-  return sampleJobs()[0]
 }
 
 export function useJob() {
-  const [history, record] = useState(() => ({ jobs: [recover()], at: 0, field: '', when: 0 }))
+  const [draft] = useState(recover)
+  const original = useRef(draft.original)
+  const [history, record] = useState(() => ({ jobs: [draft.job], at: 0, field: '', when: 0 }))
   const { jobs, at } = history
   const language = getLanguage()
   const source = jobs[at]
@@ -65,8 +67,12 @@ export function useJob() {
           let saved = false
           if (!data.error) {
             try {
-              localStorage.setItem(storage, JSON.stringify(checked.job))
-              saved = true
+              if (original.current !== undefined && localStorage.getItem(storage) === original.current) {
+                const next = JSON.stringify(checked.job)
+                localStorage.setItem(storage, next)
+                original.current = next
+                saved = true
+              }
             } catch {
               /* manual export */
             }
