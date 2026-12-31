@@ -36,7 +36,7 @@ Switch back to the default ash sideboard to compare the [layout](docs/workbench.
 - **Compare stock sizes.** Open **Compare sizes** (原板试算) to compare sheet counts, area and utilization by size. Each layout uses one stock size and assumes an unlimited supply.
 - **Find parts and offcuts.** Click the color marker beside a row to cycle through copies. Open **Offcuts** (余料明细) to filter offcuts by shortest edge and locate them. Part numbers match the coordinate table.
 - **Save your work.** The browser tries to retain the last validated draft. Project JSON stores stock settings and parts. Reopening it recalculates the layout. Save the drawing and result CSV separately to keep a particular solution. Moving files, clearing browser data or creating a project may make the previous draft unavailable.
-- **If you see “Export a backup”,** download your project JSON before closing the tab. Autosave pauses if the browser blocks storage, the draft is unreadable or another tab has changed it. Keep both copies until you check which one to continue.
+- **If you see “Export a backup”,** download your project JSON before closing the tab. Autosave pauses if the browser blocks storage, the draft is unreadable or another tab has changed it. The current tab keeps your edits and requests a browser warning if you leave with unsaved changes. Keep both copies until you check which one to continue.
 - **On a narrow screen**, open **Parts** (清单) to expand the editor. The [mobile preview](docs/mobile.png) uses browser emulation.
 
 ## How good are the layouts?

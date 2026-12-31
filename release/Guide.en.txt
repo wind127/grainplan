@@ -22,6 +22,8 @@ Import a list
 Save and print
 
 Export the project JSON to reopen the inputs. Opening it recalculates the layout.
+If another tab changes the draft, this tab keeps your edits and shows “Export a backup”.
+Download a separate JSON copy before closing this tab.
 Save the coordinates, cut sequence and drawing separately to keep an exact result.
 Switching the language changes export labels and keeps your own part names intact.
 For printing, choose A4 landscape and turn off browser headers and footers.

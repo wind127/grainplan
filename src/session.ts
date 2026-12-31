@@ -55,6 +55,20 @@ export function useJob() {
   type Result = { source: Job; plans?: Plan[]; error?: string; saved?: boolean }
   const [result, finish] = useState<Result>()
   useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== storage) return
+      try {
+        // A queued event can predate this tab's most recent successful save.
+        if (event.storageArea !== localStorage || localStorage.getItem(storage) === original.current) return
+      } catch {
+        // We can no longer confirm that the draft is still on disk.
+      }
+      finish((previous) => (previous?.saved ? { ...previous, saved: false } : previous))
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+  useEffect(() => {
     if (!checked.job) return
     let task: ReturnType<typeof launch> | undefined
     let cancelled = false
@@ -80,7 +94,8 @@ export function useJob() {
           finish({ ...data, source: job, saved })
           worker?.terminate()
         }
-        worker.onerror = () =>
+        worker.onerror = () => {
+          if (cancelled) return
           finish({
             source: job,
             error: tr(
@@ -88,6 +103,7 @@ export function useJob() {
               'The layout engine could not run. Try a recent version of Edge or Chrome.',
             ),
           })
+        }
         worker.postMessage({ job: checked.job, language })
       } catch {
         finish({
@@ -106,6 +122,16 @@ export function useJob() {
     }
   }, [job, checked])
   const current = result?.source === job ? result : undefined
+  const unsavedEdits = jobs.length > 1 && !current?.saved
+  useEffect(() => {
+    if (!unsavedEdits) return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = true
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [unsavedEdits])
   return {
     job,
     edit,
